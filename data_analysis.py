@@ -8,8 +8,26 @@ import matplotlib.pyplot as plt
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "data", "0-id_114.csv")
 OUTPUT_DIR = os.path.join(BASE_DIR, "visualizations")
+STATIC_IMAGE_DIR = os.path.join(BASE_DIR, "static", "images")
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
+os.makedirs(STATIC_IMAGE_DIR, exist_ok=True)
+
+
+def save_visualization(filename):
+    """Save each graph in both output folders."""
+    plt.savefig(
+        os.path.join(OUTPUT_DIR, filename),
+        dpi=300,
+        bbox_inches="tight"
+    )
+    plt.savefig(
+        os.path.join(STATIC_IMAGE_DIR, filename),
+        dpi=300,
+        bbox_inches="tight"
+    )
+    plt.close()
+
 
 # Load dataset
 df = pd.read_csv(DATA_PATH)
@@ -51,6 +69,7 @@ df["load_category"] = np.where(
     "Normal Load"
 )
 
+
 # Dataset overview
 print("===== DATASET OVERVIEW =====")
 print("Total observations:", len(df))
@@ -58,6 +77,7 @@ print("Peak-load threshold:", round(peak_threshold, 4), "kW")
 
 print("\n===== BATTERY OPERATING MODES =====")
 print(df["battery_mode"].value_counts())
+
 
 # Overall statistics
 print("\n===== OVERALL STATISTICS =====")
@@ -71,6 +91,7 @@ print(
     ]].describe().round(3)
 )
 
+
 # Battery mode comparison
 print("\n===== BATTERY MODE COMPARISON =====")
 
@@ -82,6 +103,7 @@ mode_comparison = df.groupby("battery_mode").agg(
 ).round(3)
 
 print(mode_comparison)
+
 
 # Load category comparison
 print("\n===== LOAD CATEGORY COMPARISON =====")
@@ -95,6 +117,7 @@ load_comparison = df.groupby("load_category").agg(
 
 print(load_comparison)
 
+
 # Visualization 1: Average Household Load by Battery Mode
 mode_load = df.groupby("battery_mode")[
     "load power (kW)"
@@ -102,37 +125,68 @@ mode_load = df.groupby("battery_mode")[
 
 plt.figure(figsize=(9, 5))
 mode_load.plot(kind="bar")
+
 plt.title("Average Household Load by Battery Operating Mode")
 plt.xlabel("Battery Operating Mode")
 plt.ylabel("Average Load (kW)")
 plt.xticks(rotation=0)
+plt.grid(axis="y", alpha=0.3)
 plt.tight_layout()
 
-plt.savefig(
-    os.path.join(OUTPUT_DIR, "average_load_by_battery_mode.png"),
-    dpi=300
+save_visualization("average_load_by_battery_mode.png")
+
+
+
+# Visualization 2: Household Load vs Battery Power
+plt.figure(figsize=(10, 6))
+
+# Select a representative sample for clearer visualization
+plot_data = df.sample(
+    n=min(5000, len(df)),
+    random_state=42
 )
-plt.close()
 
-# Visualization 2: Average Battery Power by Load Category
-load_battery = df.groupby("load_category")[
-    "battery power (kW)"
-].mean()
+plt.scatter(
+    plot_data["load power (kW)"],
+    plot_data["battery power (kW)"],
+    alpha=0.20,
+    s=10,
+    label="Household observations"
+)
 
-plt.figure(figsize=(9, 5))
-load_battery.plot(kind="bar")
-plt.title("Average Battery Power by Load Category")
-plt.xlabel("Load Category")
-plt.ylabel("Average Battery Power (kW)")
-plt.axhline(y=0, linestyle="--")
-plt.xticks(rotation=0)
+# Add a linear trendline
+trend = np.polyfit(
+    plot_data["load power (kW)"],
+    plot_data["battery power (kW)"],
+    1
+)
+
+trendline = np.poly1d(trend)
+
+x_values = np.linspace(
+    plot_data["load power (kW)"].min(),
+    plot_data["load power (kW)"].max(),
+    100
+)
+
+plt.plot(
+    x_values,
+    trendline(x_values),
+    linestyle="--",
+    linewidth=2,
+    label="Trendline"
+)
+
+plt.title("Household Load vs Battery Power")
+plt.xlabel("Household Load (kW)")
+plt.ylabel("Battery Power (kW)")
+plt.axhline(y=0, linestyle=":", alpha=0.6)
+plt.grid(True, alpha=0.25)
+plt.legend()
 plt.tight_layout()
 
-plt.savefig(
-    os.path.join(OUTPUT_DIR, "average_battery_power_by_load.png"),
-    dpi=300
-)
-plt.close()
+save_visualization("average_battery_power_by_load.png")
+
 
 # Visualization 3: Monthly Average Battery State of Charge
 df["month"] = df["timestamp"].dt.month
@@ -141,6 +195,7 @@ monthly_soc = df.groupby("month")["SoC (%)"].mean()
 
 plt.figure(figsize=(10, 5))
 monthly_soc.plot(kind="line", marker="o")
+
 plt.title("Monthly Average Battery State of Charge (2018)")
 plt.xlabel("Month")
 plt.ylabel("Average State of Charge (%)")
@@ -149,12 +204,11 @@ plt.ylim(0, 100)
 plt.grid(True)
 plt.tight_layout()
 
-plt.savefig(
-    os.path.join(OUTPUT_DIR, "monthly_average_soc.png"),
-    dpi=300
-)
-plt.close()
+save_visualization("monthly_average_soc.png")
 
+
+# Final results
 print("\n===== VISUALIZATION RESULTS =====")
 print("All three visualizations successfully generated!")
-print("Output folder:", OUTPUT_DIR)
+print("Graphs saved in:", OUTPUT_DIR)
+print("Flask images saved in:", STATIC_IMAGE_DIR)

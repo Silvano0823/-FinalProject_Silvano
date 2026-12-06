@@ -8,7 +8,6 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "data", "0-id_114.csv")
 
 
-
 def load_analysis_data():
 
     try:
@@ -73,52 +72,8 @@ def load_analysis_data():
         )
 
 
-    # Load dataset
-    df = pd.read_csv(DATA_PATH)
-
-    # Convert timestamps into readable dates
-    df["timestamp"] = pd.to_datetime(
-        df["original index"],
-        unit="s",
-        utc=True
-    ).dt.tz_convert("Australia/Canberra")
-
-    # Classify battery operating modes
-    # Based on the observed relationship between battery
-    # power and changes in State of Charge.
-    df["battery_mode"] = np.select(
-        [
-            df["battery power (kW)"] > 0,
-            df["battery power (kW)"] < 0
-        ],
-        [
-            "Charging",
-            "Discharging"
-        ],
-        default="Idle"
-    )
-
-    # Calculate State of Charge percentage
-    df["SoC (%)"] = (
-        df["battery SoC (kWh)"] /
-        df["battery capacity (kWh)"]
-    ) * 100
-
-    # Classify normal and peak-load observations
-    peak_threshold = df["load power (kW)"].quantile(0.75)
-
-    df["load_category"] = np.where(
-        df["load power (kW)"] >= peak_threshold,
-        "Peak Load",
-        "Normal Load"
-    )
-
-    return df, peak_threshold
-
-
 def get_analysis_statistics(df, peak_threshold):
 
-    # Overall statistics
     overall_stats = df[[
         "load power (kW)",
         "solar power (kW)",
@@ -126,7 +81,6 @@ def get_analysis_statistics(df, peak_threshold):
         "SoC (%)"
     ]].describe().round(3)
 
-    # Battery mode comparison
     mode_comparison = df.groupby("battery_mode").agg(
         average_load=("load power (kW)", "mean"),
         average_battery_power=("battery power (kW)", "mean"),
@@ -134,7 +88,6 @@ def get_analysis_statistics(df, peak_threshold):
         observations=("battery power (kW)", "count")
     ).round(3)
 
-    # Load category comparison
     load_comparison = df.groupby("load_category").agg(
         average_load=("load power (kW)", "mean"),
         average_battery_power=("battery power (kW)", "mean"),
