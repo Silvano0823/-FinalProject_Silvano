@@ -7,6 +7,13 @@
 
 <h2>Dataset and Analysis</h2>
 
+<p>
+    <a href="{{ url_for('analysis') }}">
+        <button type="button">Refresh Analysis</button>
+    </a>
+</p>
+
+
 <p class="analysis-intro">
     This page presents the analysis of residential solar
     energy and battery storage data for the Peak Shaving
@@ -255,5 +262,75 @@
         </a>
     </p>
 </div>
+
+
+<hr>
+
+<h2>Animated Data Visualizations</h2>
+
+<p>
+    The following animations illustrate household battery
+    operation and the relationship between household load
+    and solar power throughout the observation period.
+</p>
+
+<h3>1. Battery Charging and Discharging Animation</h3>
+
+<p>
+    This animation shows changes in battery power and
+    identifies whether the battery is charging, discharging,
+    or idle.
+</p>
+
+<img
+    src="{{ url_for('static', filename='animations/battery_operation.gif') }}"
+    alt="Animated household battery charging and discharging"
+    style="width: 100%; max-width: 800px; height: auto;"
+>
+
+<h3>2. Household Load and Solar Power Animation</h3>
+
+<p>
+    This animation compares household electricity demand
+    and solar power generation over time.
+</p>
+
+<img
+    src="{{ url_for('static', filename='animations/load_solar_animation.gif') }}"
+    alt="Animated household load and solar power"
+    style="width: 100%; max-width: 800px; height: auto;"
+>
+
+<hr>
+
+<h2>Download Analysis Results</h2>
+
+<p>
+    Download the processed dataset and statistical results
+    for further analysis and documentation.
+</p>
+
+<ul>
+    <li>
+        <a href="{{ url_for('export_cleaned_data') }}">
+            Download Cleaned Dataset (CSV)
+        </a>
+    </li>
+    <li>
+        <a href="{{ url_for('export_overall_statistics') }}">
+            Download Overall Statistics (CSV)
+        </a>
+    </li>
+    <li>
+        <a href="{{ url_for('export_battery_comparison') }}">
+            Download Battery Mode Comparison (CSV)
+        </a>
+    </li>
+    <li>
+        <a href="{{ url_for('export_load_comparison') }}">
+            Download Load Category Comparison (CSV)
+        </a>
+    </li>
+</ul>
 
 {% endblock %}

@@ -8,7 +8,70 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "data", "0-id_114.csv")
 
 
+
 def load_analysis_data():
+
+    try:
+        # Check if the dataset exists
+        if not os.path.exists(DATA_PATH):
+            raise FileNotFoundError(
+                f"Dataset not found: {DATA_PATH}"
+            )
+
+        # Load dataset
+        df = pd.read_csv(DATA_PATH)
+
+        # Convert timestamps into readable dates
+        df["timestamp"] = pd.to_datetime(
+            df["original index"],
+            unit="s",
+            utc=True
+        ).dt.tz_convert("Australia/Canberra")
+
+        # Classify battery operating modes
+        df["battery_mode"] = np.select(
+            [
+                df["battery power (kW)"] > 0,
+                df["battery power (kW)"] < 0
+            ],
+            [
+                "Charging",
+                "Discharging"
+            ],
+            default="Idle"
+        )
+
+        # Calculate State of Charge percentage
+        df["SoC (%)"] = (
+            df["battery SoC (kWh)"] /
+            df["battery capacity (kWh)"]
+        ) * 100
+
+        # Classify normal and peak-load observations
+        peak_threshold = df["load power (kW)"].quantile(0.75)
+
+        df["load_category"] = np.where(
+            df["load power (kW)"] >= peak_threshold,
+            "Peak Load",
+            "Normal Load"
+        )
+
+        return df, peak_threshold
+
+    except FileNotFoundError:
+        raise
+
+    except pd.errors.EmptyDataError:
+        raise ValueError("The dataset file is empty.")
+
+    except pd.errors.ParserError:
+        raise ValueError("The dataset file could not be read.")
+
+    except KeyError as error:
+        raise ValueError(
+            f"Required dataset column is missing: {error}"
+        )
+
 
     # Load dataset
     df = pd.read_csv(DATA_PATH)

@@ -49,11 +49,50 @@
         <p>105,120</p>
     </div>
 
+
+</div>
+
+<hr>
+
+<h3>Data Cleaning Summary</h3>
+
+<p>
+    Overview of the dataset after loading and preprocessing.
+</p>
+
+<div class="dashboard-grid">
+
+    <div class="dashboard-card">
+        <h4>Total Rows</h4>
+        <p>{{ cleaning_summary.total_rows }}</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Total Columns</h4>
+        <p>{{ cleaning_summary.total_columns }}</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Missing Values</h4>
+        <p>{{ cleaning_summary.missing_values }}</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Duplicate Rows</h4>
+        <p>{{ cleaning_summary.duplicate_rows }}</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Infinite Values</h4>
+        <p>{{ cleaning_summary.infinite_values }}</p>
+    </div>
+
 </div>
 
 <hr>
 
 <h3>Explore the Research</h3>
+
 
 <div class="dashboard-links">
 
