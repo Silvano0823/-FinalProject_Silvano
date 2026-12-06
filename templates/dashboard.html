@@ -1,0 +1,107 @@
+
+{% extends "base.html" %}
+
+{% block title %}Research Dashboard{% endblock %}
+
+{% block content %}
+
+<h2>Welcome to Your Research Dashboard!</h2>
+
+<p class="dashboard-greeting">
+    Hello, {{ current_user.username }}! You are successfully signed in.
+</p>
+
+<section class="dashboard-intro">
+    <h3>Peak Shaving Discharge Research</h3>
+    <p>
+        This dashboard provides access to the analysis of
+        residential solar energy, household electricity demand,
+        and battery storage operation.
+    </p>
+</section>
+
+<h3>Project Overview</h3>
+
+<div class="dashboard-grid">
+
+    <div class="dashboard-card">
+        <h4>Research Topic</h4>
+        <p>GRD-04 Peak Shaving Discharge</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Selected Household</h4>
+        <p>ID 114</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Dataset Period</h4>
+        <p>2018</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Data Interval</h4>
+        <p>Five-minute readings</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Total Observations</h4>
+        <p>105,120</p>
+    </div>
+
+</div>
+
+<hr>
+
+<h3>Explore the Research</h3>
+
+<div class="dashboard-links">
+
+    <div class="dashboard-card">
+        <h4>About the Research</h4>
+        <p>
+            Learn about the research topic, objectives,
+            dataset, and methodology.
+        </p>
+        <a href="{{ url_for('about') }}" class="action-link">
+            View Research
+        </a>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Data Analysis</h4>
+        <p>
+            Explore statistical results, dataset previews,
+            and data visualizations.
+        </p>
+        <a href="{{ url_for('analysis') }}" class="action-link">
+            View Analysis
+        </a>
+    </div>
+
+</div>
+
+<hr>
+
+<section class="dashboard-focus">
+    <h3>Research Focus</h3>
+    <p>
+        The project examines battery charging and discharging
+        behavior during normal-load and peak-load observations
+        to understand its relationship with household
+        electricity demand.
+    </p>
+</section>
+
+<a href="{{ url_for('home') }}" class="action-link">
+    Return Home
+</a>
+
+<br><br>
+
+<form method="POST" action="{{ url_for('logout') }}">
+    {{ logout_form.hidden_tag() }}
+    {{ logout_form.submit() }}
+</form>
+
+{% endblock %}

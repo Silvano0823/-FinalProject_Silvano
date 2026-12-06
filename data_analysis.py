@@ -1,14 +1,20 @@
 
+import os
 import pandas as pd
 import numpy as np
-import os
+import matplotlib.pyplot as plt
 
-# Load the engineering dataset
-DATA_PATH = "data/0-id_114.csv"
+# Locate dataset and output folders
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(BASE_DIR, "data", "0-id_114.csv")
+OUTPUT_DIR = os.path.join(BASE_DIR, "visualizations")
 
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+# Load dataset
 df = pd.read_csv(DATA_PATH)
 
-# Convert Unix timestamps into readable dates
+# Convert timestamps
 df["timestamp"] = pd.to_datetime(
     df["original index"],
     unit="s",
@@ -16,19 +22,21 @@ df["timestamp"] = pd.to_datetime(
 ).dt.tz_convert("Australia/Canberra")
 
 # Classify battery operating modes
+# Positive = Charging
+# Negative = Discharging
 df["battery_mode"] = np.select(
     [
         df["battery power (kW)"] > 0,
         df["battery power (kW)"] < 0
     ],
     [
-        "Discharging",
-        "Charging"
+        "Charging",
+        "Discharging"
     ],
     default="Idle"
 )
 
-# Calculate battery state of charge percentage
+# Calculate State of Charge percentage
 df["SoC (%)"] = (
     df["battery SoC (kWh)"] /
     df["battery capacity (kWh)"]
@@ -43,13 +51,15 @@ df["load_category"] = np.where(
     "Normal Load"
 )
 
-print("Dataset successfully loaded and prepared!")
+# Dataset overview
+print("===== DATASET OVERVIEW =====")
 print("Total observations:", len(df))
 print("Peak-load threshold:", round(peak_threshold, 4), "kW")
-print("\nBattery operating modes:")
+
+print("\n===== BATTERY OPERATING MODES =====")
 print(df["battery_mode"].value_counts())
 
-# Generate research statistics
+# Overall statistics
 print("\n===== OVERALL STATISTICS =====")
 
 print(
@@ -61,6 +71,7 @@ print(
     ]].describe().round(3)
 )
 
+# Battery mode comparison
 print("\n===== BATTERY MODE COMPARISON =====")
 
 mode_comparison = df.groupby("battery_mode").agg(
@@ -72,82 +83,64 @@ mode_comparison = df.groupby("battery_mode").agg(
 
 print(mode_comparison)
 
+# Load category comparison
 print("\n===== LOAD CATEGORY COMPARISON =====")
 
 load_comparison = df.groupby("load_category").agg(
     average_load=("load power (kW)", "mean"),
     average_battery_power=("battery power (kW)", "mean"),
     average_soc=("SoC (%)", "mean"),
-    observations=("load power (kW)", "count")
+    observations=("battery power (kW)", "count")
 ).round(3)
 
 print(load_comparison)
-print(df["battery_mode"].value_counts())
 
-import matplotlib.pyplot as plt
-
-# Create visualization folder if it does not exist
-os.makedirs("visualizations", exist_ok=True)
-
-# Calculate average load by battery mode
+# Visualization 1: Average Household Load by Battery Mode
 mode_load = df.groupby("battery_mode")[
     "load power (kW)"
 ].mean()
 
-# Create bar chart
 plt.figure(figsize=(9, 5))
 mode_load.plot(kind="bar")
-
 plt.title("Average Household Load by Battery Operating Mode")
 plt.xlabel("Battery Operating Mode")
 plt.ylabel("Average Load (kW)")
 plt.xticks(rotation=0)
 plt.tight_layout()
 
-# Save visualization
 plt.savefig(
-    "visualizations/average_load_by_battery_mode.png",
+    os.path.join(OUTPUT_DIR, "average_load_by_battery_mode.png"),
     dpi=300
 )
-
 plt.close()
 
-print("\nFirst visualization successfully generated!")
-
 # Visualization 2: Average Battery Power by Load Category
-
 load_battery = df.groupby("load_category")[
     "battery power (kW)"
 ].mean()
 
 plt.figure(figsize=(9, 5))
 load_battery.plot(kind="bar")
-
 plt.title("Average Battery Power by Load Category")
 plt.xlabel("Load Category")
 plt.ylabel("Average Battery Power (kW)")
-plt.xticks(rotation=0)
 plt.axhline(y=0, linestyle="--")
+plt.xticks(rotation=0)
 plt.tight_layout()
 
 plt.savefig(
-    "visualizations/average_battery_power_by_load.png",
+    os.path.join(OUTPUT_DIR, "average_battery_power_by_load.png"),
     dpi=300
 )
-
 plt.close()
 
-print("Second visualization successfully generated!")
-
 # Visualization 3: Monthly Average Battery State of Charge
-
 df["month"] = df["timestamp"].dt.month
 
 monthly_soc = df.groupby("month")["SoC (%)"].mean()
 
 plt.figure(figsize=(10, 5))
 monthly_soc.plot(kind="line", marker="o")
-
 plt.title("Monthly Average Battery State of Charge (2018)")
 plt.xlabel("Month")
 plt.ylabel("Average State of Charge (%)")
@@ -157,10 +150,11 @@ plt.grid(True)
 plt.tight_layout()
 
 plt.savefig(
-    "visualizations/monthly_average_soc.png",
+    os.path.join(OUTPUT_DIR, "monthly_average_soc.png"),
     dpi=300
 )
-
 plt.close()
 
-print("Third visualization successfully generated!")
+print("\n===== VISUALIZATION RESULTS =====")
+print("All three visualizations successfully generated!")
+print("Output folder:", OUTPUT_DIR)

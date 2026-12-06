@@ -1,0 +1,46 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home - Energy Research Dashboard{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <h2>Welcome to the Energy Research Dashboard</h2>
+
+    <p>
+        Explore residential solar energy systems,
+        battery storage performance, and household
+        electricity consumption through data analysis.
+    </p>
+
+    <div class="hero-links">
+        <a href="{{ url_for('register') }}" class="action-link">
+            Create an Account
+        </a>
+
+        <a href="{{ url_for('login') }}" class="action-link secondary">
+            Sign In
+        </a>
+    </div>
+</section>
+
+<hr>
+
+<section>
+    <h3>About This Project</h3>
+
+    <p>
+        This research project focuses on understanding
+        how solar panels and battery storage systems
+        interact with household electricity demand.
+    </p>
+
+    <p>
+        Through data analysis and visualization, the
+        project explores battery charging, discharging,
+        and peak shaving behavior.
+    </p>
+</section>
+
+{% endblock %}

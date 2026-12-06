@@ -1,0 +1,78 @@
+
+{% extends "base.html" %}
+
+{% block title %}About - Energy Research Dashboard{% endblock %}
+
+{% block content %}
+
+<h2>About the Research</h2>
+
+<p class="about-intro">
+    This project focuses on residential energy management,
+    particularly the role of battery storage in reducing
+    household electricity demand during peak-load periods.
+</p>
+
+<div class="about-card">
+    <h3>Research Topic</h3>
+    <h4>GRD-04: Peak Shaving Discharge</h4>
+    <p>
+        The study examines battery operating behavior during
+        periods of high household electricity demand and explores
+        how battery discharge may contribute to peak shaving.
+    </p>
+</div>
+
+<div class="about-card">
+    <h3>Research Dataset</h3>
+    <p>
+        The study uses household energy data from the
+        NextGen Energy Storage Trial in the Australian Capital
+        Territory. The selected dataset contains five-minute
+        readings covering the year 2018 for household ID 114.
+    </p>
+</div>
+
+<div class="about-card">
+    <h3>Methodology</h3>
+    <p>
+        The dataset is processed and analyzed using Python
+        libraries, including Pandas, NumPy, and Matplotlib.
+    </p>
+
+    <ul>
+        <li>Dataset inspection and preparation</li>
+        <li>Battery charging and discharging classification</li>
+        <li>Household electricity consumption analysis</li>
+        <li>Peak-load identification using the 75th percentile</li>
+        <li>Battery State of Charge analysis</li>
+        <li>Statistical comparisons and data visualization</li>
+    </ul>
+</div>
+
+<div class="about-card">
+    <h3>Project Objective</h3>
+    <p>
+        The objective is to examine the relationship between
+        household electricity demand and battery operation,
+        particularly during peak-load periods. The study aims
+        to understand how battery discharge behavior is
+        associated with high-demand observations.
+    </p>
+</div>
+
+<div class="about-card">
+    <h3>Scope and Limitations</h3>
+    <p>
+        This study focuses on one selected household dataset.
+        The analysis identifies battery behavior during
+        peak-load periods but does not yet calculate the exact
+        reduction in peak demand against a no-battery baseline.
+    </p>
+</div>
+
+<a href="{{ url_for('home') }}" class="action-link">
+    Return Home
+</a>
+
+{% endblock %}

@@ -1,0 +1,259 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Analysis - Energy Research Dashboard{% endblock %}
+
+{% block content %}
+
+<h2>Dataset and Analysis</h2>
+
+<p class="analysis-intro">
+    This page presents the analysis of residential solar
+    energy and battery storage data for the Peak Shaving
+    Discharge study.
+</p>
+
+<div class="analysis-card">
+    <h3>1. Dataset Overview</h3>
+
+    <div class="analysis-summary">
+        <div class="summary-item">
+            <h4>Total Observations</h4>
+            <p>{{ stats.total_observations }}</p>
+        </div>
+
+        <div class="summary-item">
+            <h4>Peak-Load Threshold</h4>
+            <p>{{ stats.peak_threshold }} kW</p>
+        </div>
+    </div>
+
+    <p>
+        Observations with load power at or above the 75th
+        percentile are classified as peak-load observations.
+    </p>
+</div>
+
+<div class="analysis-card">
+    <h3>2. Battery Operating Modes</h3>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Operating Mode</th>
+                    <th>Number of Observations</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mode, count in stats.battery_modes.items() %}
+                <tr>
+                    <td>{{ mode }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="analysis-card">
+    <h3>3. Overall Statistical Results</h3>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Measurement</th>
+                    <th>Count</th>
+                    <th>Mean</th>
+                    <th>Standard Deviation</th>
+                    <th>Minimum</th>
+                    <th>Maximum</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for measurement, values in stats.overall_stats.items() %}
+                <tr>
+                    <td>{{ measurement }}</td>
+                    <td>{{ values.count }}</td>
+                    <td>{{ values.mean }}</td>
+                    <td>{{ values.std }}</td>
+                    <td>{{ values.min }}</td>
+                    <td>{{ values.max }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="analysis-card">
+    <h3>4. Battery Mode Comparison</h3>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Battery Mode</th>
+                    <th>Average Load (kW)</th>
+                    <th>Average Battery Power (kW)</th>
+                    <th>Average SoC (%)</th>
+                    <th>Observations</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mode, values in stats.mode_comparison.items() %}
+                <tr>
+                    <td>{{ mode }}</td>
+                    <td>{{ values.average_load }}</td>
+                    <td>{{ values.average_battery_power }}</td>
+                    <td>{{ values.average_soc }}</td>
+                    <td>{{ values.observations }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="analysis-card">
+    <h3>5. Load Category Comparison</h3>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Load Category</th>
+                    <th>Average Load (kW)</th>
+                    <th>Average Battery Power (kW)</th>
+                    <th>Average SoC (%)</th>
+                    <th>Observations</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category, values in stats.load_comparison.items() %}
+                <tr>
+                    <td>{{ category }}</td>
+                    <td>{{ values.average_load }}</td>
+                    <td>{{ values.average_battery_power }}</td>
+                    <td>{{ values.average_soc }}</td>
+                    <td>{{ values.observations }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="analysis-card">
+    <h3>6. Data Preview</h3>
+
+    <p>First 10 observations from the selected dataset:</p>
+
+    <div class="table-responsive">
+        {{ preview | safe }}
+    </div>
+</div>
+
+<div class="analysis-card">
+    <h3>7. Data Visualizations</h3>
+
+    <div class="visualization-item">
+        <h4>Average Load by Battery Operating Mode</h4>
+        <img src="{{ url_for('static', filename='images/average_load_by_battery_mode.png') }}"
+             alt="Average Load by Battery Operating Mode">
+    </div>
+
+    <div class="visualization-item">
+        <h4>Average Battery Power by Load Category</h4>
+        <img src="{{ url_for('static', filename='images/average_battery_power_by_load.png') }}"
+             alt="Average Battery Power by Load Category">
+    </div>
+
+    <div class="visualization-item">
+        <h4>Monthly Average State of Charge</h4>
+        <img src="{{ url_for('static', filename='images/monthly_average_soc.png') }}"
+             alt="Monthly Average State of Charge">
+    </div>
+</div>
+
+<div class="analysis-card">
+    <h3>8. Results and Interpretation</h3>
+
+    <p>
+        The analysis shows a difference in battery behavior
+        between normal-load and peak-load observations.
+    </p>
+
+    <p>
+        The average battery power during peak-load observations
+        was -0.475 kW, while normal-load observations had an
+        average of 0.202 kW. Based on the observed battery power
+        and State of Charge relationship, negative battery power
+        indicates discharging, while positive battery power
+        indicates charging.
+    </p>
+
+    <p>
+        This suggests that the battery generally discharged
+        during peak-load observations and charged during
+        normal-load observations.
+    </p>
+
+    <p>
+        The average State of Charge was 44.139% during peak-load
+        observations and 51.996% during normal-load observations.
+        This indicates that the battery had a lower average
+        charge level during peak-load periods.
+    </p>
+
+    <p>
+        Overall, these findings show battery behavior consistent
+        with peak shaving discharge. However, the analysis does
+        not yet establish the exact amount of peak reduction
+        because a no-battery baseline has not been calculated.
+    </p>
+</div>
+
+<div class="analysis-card">
+    <h3>9. Dataset Source and Limitations</h3>
+
+    <p>
+        The dataset used in this study comes from the NextGen
+        Energy Storage trial in the Australian Capital Territory.
+        It contains household electricity consumption, rooftop
+        solar generation, and battery operation measurements.
+    </p>
+
+    <p>
+        This study focuses on one selected household dataset,
+        identified as household ID 114, containing five-minute
+        observations from 2018.
+    </p>
+
+    <p>
+        The analysis uses the 75th percentile of load power as
+        its statistical peak-load threshold. This is an analytical
+        classification and does not represent an official
+        electricity-provider peak-demand threshold.
+    </p>
+
+    <p>
+        A limitation of this study is that the exact reduction
+        in peak demand has not yet been calculated against a
+        no-battery baseline. Therefore, the results indicate
+        battery behavior associated with peak-load periods
+        rather than a confirmed amount of peak reduction.
+    </p>
+
+    <p>
+        <strong>Dataset Reference:</strong>
+        <a href="https://zenodo.org/records/14885589" target="_blank">
+            Select data from the NextGen energy storage trial
+            in the ACT, Australia
+        </a>
+    </p>
+</div>
+
+{% endblock %}
